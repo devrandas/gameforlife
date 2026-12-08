@@ -65,3 +65,48 @@ footer p{margin:5px 0;color:#8ba096;font-size:11px}
  .hero-featured-head b{font-size:14px}
  .featured-game b{font-size:10px;padding:6px 5px}
 }
+
+
+/* Standalone game experience */
+.ad-slot{display:none;min-height:0;text-align:center;overflow:hidden}
+.ad-slot:has(>*){display:block;min-height:60px;margin:14px auto;padding:8px;border-radius:12px}
+.ad-slot ins{max-width:100%}
+.standalone-game{max-width:1440px;margin:0 auto;padding:18px clamp(14px,3vw,42px) 55px;color:#304d40}
+.standalone-nav{display:flex;align-items:center;justify-content:space-between;padding:7px 0 20px}
+.standalone-nav a{color:#248d68;font-weight:900;text-decoration:none}
+.standalone-brand{font:700 17px "Fredoka";color:#4c7b66!important}
+.standalone-brand span{color:#24ad7c}
+.standalone-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:8px 0 18px}
+.standalone-head h1{font:700 clamp(26px,4vw,39px)/1.1 "Fredoka";margin:5px 0;color:#315748}
+.standalone-head p{color:#7a9286;margin:4px 0}
+.standalone-actions{display:flex;gap:9px;flex-wrap:wrap}
+.standalone-actions button,.standalone-actions a{border:0;border-radius:12px;padding:11px 14px;background:#eaf8ef;color:#258a65;font-weight:900;text-decoration:none;cursor:pointer}
+.standalone-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px;align-items:start}
+.standalone-frame{width:100%;aspect-ratio:16/9;min-height:360px;background:#15251f;border:7px solid #fff;border-radius:20px;overflow:hidden;box-shadow:0 15px 45px #1b493018}
+.standalone-frame iframe{width:100%;height:100%;min-height:360px;border:0;display:block}
+.standalone-info{margin-top:20px;padding:23px;background:#fff;border:1px solid #e4f0e7;border-radius:20px;box-shadow:var(--shadow);line-height:1.7;color:#71877f}
+.standalone-info h2,.standalone-info h3{font-family:"Fredoka";color:#365e4c;margin:0 0 6px}
+.standalone-info h3{margin-top:18px}
+.standalone-info p{margin:5px 0}
+.standalone-tip{background:linear-gradient(130deg,#effff4,#fff4e9);padding:20px;border-radius:18px;color:#6f8979;font-weight:800;font-size:13px}
+.no-embed{display:grid;place-content:center;height:100%;color:#fff;text-align:center;padding:20px}
+.no-embed a{color:#c9f5df}
+.ad-home-top,.ad-home-bottom{max-width:970px;margin:18px auto}
+.ads-enable,.ads-publisher{display:block;margin:14px 0;color:#577765;font-weight:800}
+.ads-publisher input{display:block;width:min(100%,450px);margin-top:7px}
+.ads-help{padding:13px 15px;background:#f3fbf5;border-radius:14px;color:#6f8879;font-size:12px}
+.ads-help p{margin:6px 0}
+.ads-toolbar{display:flex;gap:10px;margin:15px 0}
+.ads-toolbar button{border:0;border-radius:10px;padding:10px 14px;background:#eaf6ed;color:#46755a;font-weight:900;cursor:pointer}
+.ads-slots{display:grid;gap:12px}
+.ads-slot-card{padding:15px;background:#fff;border:1px solid #e3eee5;border-radius:15px}
+.ads-slot-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#426d54}
+.ads-slot-head button{border:0;border-radius:8px;padding:7px 10px;background:#fff0ee;color:#bd655d}
+.ads-form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+.ads-slot-card label{display:block;color:#71877f;font-size:11px;font-weight:900}
+.ads-slot-card select,.ads-slot-card textarea{display:block;width:100%;margin-top:5px}
+.ads-slot-card textarea{font:11px/1.5 monospace;min-height:90px}
+.ads-check{display:flex!important;align-items:center;gap:7px}
+.ad-anchor-visible{position:fixed;bottom:0;left:0;right:0;z-index:15;background:#fffefaed;border-top:1px solid #e1eee4;box-shadow:0 -6px 24px #28463b16;padding:8px;max-height:130px}
+@media(max-width:850px){.standalone-layout{grid-template-columns:1fr}.standalone-aside{order:2}.standalone-frame,.standalone-frame iframe{min-height:260px}.standalone-head{align-items:flex-start;flex-direction:column}.ads-form-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.standalone-game{padding:12px 12px 38px}.standalone-nav{padding-bottom:12px}.standalone-head h1{font-size:27px}.standalone-actions{width:100%}.standalone-frame{aspect-ratio:4/3;min-height:250px;border-width:4px;border-radius:14px}.standalone-frame iframe{min-height:250px}.standalone-info{padding:16px}.ads-form-grid{grid-template-columns:1fr}}
