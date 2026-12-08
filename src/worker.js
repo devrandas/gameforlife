@@ -39,7 +39,7 @@ if(p==="/api/admin/sync/playkovo"&&request.method==="POST"){
    let host="";try{host=new URL(embed).hostname.toLowerCase()}catch{}
    if(!embed.startsWith("https://")||!(host==="playkovo.com"||host.endsWith(".playkovo.com"))){skipped++;continue}
    const tags=[...(Array.isArray(x.tags)?x.tags:[]),"source:PlayKovo"];
-   const item={...x,id:"playkovo-"+String(x.id||x.slug||crypto.randomUUID()),slug:"playkovo-"+String(x.slug||slugify(x.title)),tags,isPublished:true,isFeatured:false};
+   const item={...x,id:String(x.id||x.slug||slugify(x.title)),slug:String(x.slug||slugify(x.title)),tags,isPublished:true,isFeatured:false};
    batch.push(stmt(env.DB,normalize(item)));
   }
   if(batch.length){await env.DB.batch(batch);imported+=batch.length}
