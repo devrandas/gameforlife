@@ -73,7 +73,7 @@ async function injectAdCode(host,code){
  for(const node of nodes){if(node.nodeName==="SCRIPT"){const s=document.createElement("script");for(const a of node.attributes)s.setAttribute(a.name,a.value);s.text=node.textContent;host.append(s)}else host.append(node.cloneNode(true))}
 }
 async function loadAds(){
- try{const cfg=await api("/api/ads-config");if(!cfg.enabled)return;
+ try{const cfg=await api("/api/ads-config");if(!cfg.enabled)return;if(cfg.publisherId&&!document.querySelector("script[data-gfl-adsense]")){const ads=document.createElement("script");ads.async=true;ads.crossOrigin="anonymous";ads.dataset.gflAdsense="1";ads.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+encodeURIComponent(cfg.publisherId);document.head.append(ads)}
   for(const slot of (cfg.slots||[])){if(!slot.enabled)continue;const targets=[...document.querySelectorAll('[data-ad-slot="'+CSS.escape(slot.position||"")+""]')];if(!targets.length)continue;
    for(const host of targets){if(slot.type==="anchor"&&!host.dataset.anchorBuilt){host.classList.add("ad-anchor-visible");host.dataset.anchorBuilt="1"}host.dataset.adType=slot.type;await injectAdCode(host,slot.code||"")}
   }
