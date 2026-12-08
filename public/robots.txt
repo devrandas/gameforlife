@@ -8,4 +8,4 @@ User-agent: Googlebot
 Allow: /
 
 User-agent: *
-Allow: /
+Allow: /\n\nSitemap: https://www.gameforlife.web.id/sitemap.xml\n
