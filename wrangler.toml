@@ -1,0 +1,16 @@
+name = "gameforlife-portal"
+main = "src/worker.js"
+compatibility_date = "2026-12-09"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gameforlife-db"
+database_id = "PASTE_D1_DATABASE_ID_HERE"
+
+[vars]
+SITE_NAME = "GameForLife"
