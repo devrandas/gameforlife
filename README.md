@@ -10,7 +10,8 @@ Starter portal for GameForLife, adapted from the supplied KovoKids layout and br
 
 ## Included
 - Responsive gaming portal with search and category filters.
-- Browser game player modal using each game's `embedUrl`.
+- Standalone game pages at `/game/:slug`, with fullscreen, source link, instructions, and responsive game frame.
+- Central ad controls for banner, native, anchor, rewarded, sidebar, interstitial, and in-article slots. Ad delivery depends on the chosen network's supported formats.
 - Admin dashboard for listing, adding, editing, deleting, and importing games.
 - D1 schema and Wrangler configuration.
 
@@ -54,6 +55,8 @@ wrangler dev
 - `PUT /api/admin/games/:id` (Bearer token)
 - `DELETE /api/admin/games/:id` (Bearer token)
 - `POST /api/admin/import` (Bearer token)
+- `GET /api/ads-config`
+- `GET/PUT /api/admin/ads` (Bearer token)
 
 ## Domain
 Test the Worker preview first. Then attach `gameforlife.web.id` in Cloudflare Workers > Settings > Domains & Routes. Review existing DNS records first and preserve unrelated mail/DNS records.
