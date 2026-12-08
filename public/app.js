@@ -25,4 +25,11 @@ $("#game-form").onsubmit=async e=>{e.preventDefault();const val=id=>$("#f-"+id).
 async function removeGame(id){if(!confirm("Delete this game?"))return;try{await api("/api/admin/games/"+encodeURIComponent(id),{method:"DELETE"});state.games=(await api("/api/admin/games")).games;renderAdmin();renderCats();renderGames();toast("Game deleted.")}catch(e){toast(e.message)}}
 $("#sync-playkovo").onclick=async()=>{const b=$("#sync-playkovo");b.disabled=true;b.textContent="Syncing…";$("#sync-status").textContent="Connecting to PlayKovo catalog…";try{const r=await api("/api/admin/sync/playkovo",{method:"POST"});state.games=(await api("/api/admin/games")).games;renderAdmin();renderCats();renderGames();$("#sync-status").textContent="Done! "+r.imported+" PlayKovo games synced.";toast("PlayKovo catalog updated ✨")}catch(e){$("#sync-status").textContent=e.message;toast(e.message)}finally{b.disabled=false;b.textContent="Sync PlayKovo catalog ✨"}};
 $("#import-submit").onclick=async()=>{try{const f=$("#import-file").files[0];if(!f)throw Error("Choose a JSON file.");const x=JSON.parse(await f.text()),games=Array.isArray(x)?x:x.games;if(!Array.isArray(games))throw Error("JSON must contain a games array.");$("#import-status").textContent="Importing "+games.length+" games…";const r=await api("/api/admin/import",{method:"POST",body:JSON.stringify({games})});state.games=(await api("/api/admin/games")).games;renderAdmin();renderCats();renderGames();$("#import-status").textContent="Imported "+r.imported+" games."}catch(e){$("#import-status").textContent=e.message;toast(e.message)}};
+
+const menuToggle=$("#menu-toggle"),menuClose=$("#menu-close"),menuBackdrop=$("#menu-backdrop"),mobileMenu=$("#mobile-menu");
+function closeMenu(){mobileMenu?.classList.remove("open");menuBackdrop?.classList.add("hidden");menuToggle?.setAttribute("aria-expanded","false")}
+menuToggle?.addEventListener("click",()=>{mobileMenu.classList.add("open");menuBackdrop.classList.remove("hidden");menuToggle.setAttribute("aria-expanded","true")});
+menuClose?.addEventListener("click",closeMenu);menuBackdrop?.addEventListener("click",closeMenu);
+mobileMenu?.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeMenu));
+
 load();
