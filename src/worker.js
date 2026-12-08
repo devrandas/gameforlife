@@ -9,6 +9,26 @@ function stmt(db,g){return db.prepare("INSERT INTO games ("+cols+") VALUES (?,?,
 async function list(env,url,all=false){const q=url.searchParams.get("q")||"",cat=url.searchParams.get("category")||"",where=[],args=[];if(!all)where.push("is_published=1");if(q){where.push("(title LIKE ? OR short_description LIKE ? OR tags_json LIKE ?)");args.push("%"+q+"%","%"+q+"%","%"+q+"%")}if(cat){where.push("categories_json LIKE ?");args.push("%"+cat+"%")}const sql="SELECT * FROM games "+(where.length?"WHERE "+where.join(" AND "):"")+" ORDER BY is_featured DESC,sort_order ASC,title ASC";const r=await env.DB.prepare(sql).bind(...args).all();return r.results.map(clean)}
 async function api(request,env){const u=new URL(request.url),p=u.pathname;if(p==="/api/health")return json({ok:true,site:"GameForLife"});if(p==="/api/games"&&request.method==="GET")return json({games:await list(env,u)});if(p.startsWith("/api/games/")&&request.method==="GET"){const slug=decodeURIComponent(p.split("/").pop()),r=await env.DB.prepare("SELECT * FROM games WHERE slug=? AND is_published=1").bind(slug).first();return r?json({game:clean(r)}):json({error:"Game tidak ditemukan."},404)}
 if(p.startsWith("/api/admin/")){if(!env.ADMIN_TOKEN||request.headers.get("authorization")!=="Bearer "+env.ADMIN_TOKEN)return json({error:"Akses admin ditolak. Periksa token admin."},401);
+if(p==="/api/admin/sync/playkovo"&&request.method==="POST"){
+ const response=await fetch("https://playkovo.com/api/embed-games?format=json",{headers:{"accept":"application/json","user-agent":"GameForLife-Portal/1.0"}});
+ if(!response.ok)throw Error("PlayKovo feed returned HTTP "+response.status);
+ const payload=await response.json(),items=Array.isArray(payload)?payload:(payload.games||[]);
+ if(!items.length)throw Error("PlayKovo feed is empty or has an unexpected format.");
+ let imported=0,skipped=0;
+ for(let i=0;i<items.length;i+=80){
+  const batch=[];
+  for(const x of items.slice(i,i+80)){
+   const embed=String(x.embedUrl||x.embed_url||"");
+   let host="";try{host=new URL(embed).hostname.toLowerCase()}catch{}
+   if(!embed.startsWith("https://")||!(host==="playkovo.com"||host.endsWith(".playkovo.com"))){skipped++;continue}
+   const tags=[...(Array.isArray(x.tags)?x.tags:[]),"source:PlayKovo"];
+   const item={...x,id:"playkovo-"+String(x.id||x.slug||crypto.randomUUID()),slug:"playkovo-"+String(x.slug||slugify(x.title)),tags,isPublished:true,isFeatured:false};
+   batch.push(stmt(env.DB,normalize(item)));
+  }
+  if(batch.length){await env.DB.batch(batch);imported+=batch.length}
+ }
+ return json({ok:true,imported,skipped,total:items.length,source:"PlayKovo"});
+}
 if(p==="/api/admin/games"&&request.method==="GET")return json({games:await list(env,u,true)});
 if(p==="/api/admin/games"&&request.method==="POST"){const g=normalize(await request.json());await stmt(env.DB,g).run();return json({ok:true,game:g},201)}
 const m=p.match(/^\/api\/admin\/games\/([^/]+)$/);if(m&&request.method==="PUT"){const id=decodeURIComponent(m[1]),old=await env.DB.prepare("SELECT * FROM games WHERE id=?").bind(id).first();if(!old)return json({error:"Game tidak ditemukan."},404);const g=normalize(await request.json(),old);g.id=id;await stmt(env.DB,g).run();return json({ok:true,game:g})}
