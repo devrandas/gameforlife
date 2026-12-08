@@ -41,3 +41,27 @@
 .footer-contact a{color:#168b69;font-weight:800}
 footer p{margin:5px 0;color:#8ba096;font-size:11px}
 @media(max-width:650px){.info-shell{padding:42px 16px 55px}.contact-cards{grid-template-columns:1fr}.info-shell .lead{font-size:15px}.info-page .topbar{padding:12px 14px}.info-page .topbar nav{display:none}.info-page footer{padding:24px 18px}.footer-links{gap:10px 14px}}
+
+
+/* Hero illustration + three featured games */
+.hero{gap:28px}
+.hero-art{width:min(43%,470px);min-width:320px;flex:0 1 470px;transform:none;background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;text-align:center}
+.hero-sticker{display:block;width:min(100%,360px);height:auto;max-height:205px;object-fit:contain;margin:0 auto 10px;mix-blend-mode:multiply}
+.hero-featured{width:100%;padding:12px;background:rgba(255,255,255,.86);border:1px solid #e0f1e5;border-radius:20px;box-shadow:0 10px 25px #4d9a6c18;backdrop-filter:blur(8px)}
+.hero-featured-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px;color:#47745d;text-align:left}
+.hero-featured-head b{font:700 15px "Fredoka"}
+.hero-featured-head small{font-size:9px;color:#8aa095;font-weight:800}
+.hero-featured-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.featured-game{min-width:0;border:1px solid #e8f1e9;border-radius:13px;background:#fff;overflow:hidden;text-align:left;cursor:pointer;padding:0;color:#36594b;transition:.18s}
+.featured-game:hover{transform:translateY(-3px);border-color:#a9e4c0;box-shadow:0 8px 16px #5b9b7222}
+.featured-game img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#effaf1}
+.featured-game b{display:block;padding:7px 7px 8px;font:700 11px/1.2 "Fredoka";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.featured-loading{grid-column:1/-1;color:#82988e;font-size:11px;padding:10px}
+@media(max-width:760px){
+ .hero{flex-direction:column;align-items:stretch;gap:20px}
+ .hero-art{width:100%;min-width:0;flex:0 0 auto}
+ .hero-sticker{width:min(100%,300px);max-height:170px}
+ .hero-featured{padding:10px}
+ .hero-featured-head b{font-size:14px}
+ .featured-game b{font-size:10px;padding:6px 5px}
+}
