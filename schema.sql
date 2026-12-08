@@ -24,3 +24,10 @@ CREATE TABLE IF NOT EXISTS games (
 CREATE INDEX IF NOT EXISTS idx_games_published_sort ON games(is_published, sort_order);
 CREATE INDEX IF NOT EXISTS idx_games_slug ON games(slug);
 CREATE INDEX IF NOT EXISTS idx_games_title ON games(title);
+
+CREATE TABLE IF NOT EXISTS site_settings (
+  setting_key TEXT PRIMARY KEY,
+  setting_value TEXT NOT NULL DEFAULT '{}',
+  updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+INSERT OR IGNORE INTO site_settings(setting_key,setting_value) VALUES ('ads','{"enabled":false,"publisherId":"","slots":[]}');
