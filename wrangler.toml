@@ -1,4 +1,4 @@
-name = "gameforlife-portal"
+name = "gameforlife"
 main = "src/worker.js"
 compatibility_date = "2026-12-09"
 
@@ -10,7 +10,13 @@ not_found_handling = "single-page-application"
 [[d1_databases]]
 binding = "DB"
 database_name = "gameforlife-db"
-database_id = "PASTE_D1_DATABASE_ID_HERE"
+database_id = "3c1eb2bb-0d2e-4e47-8bec-d30ecc77b145"
 
 [vars]
 SITE_NAME = "GameForLife"
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
