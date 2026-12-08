@@ -20,7 +20,7 @@ function openGame(slug){location.href="/game/"+encodeURIComponent(slug)}
 
 $("#player-close").onclick=()=>{$("#player-modal").classList.add("hidden");$("#player-frame").innerHTML=""};$("#fullscreen").onclick=()=>$("#player-frame iframe")?.requestFullscreen?.();$("#search").oninput=e=>{state.query=e.target.value;renderGames()};$("#year").textContent=new Date().getFullYear();
 function showAdmin(){$("#admin-modal").classList.remove("hidden");if(state.token)login().catch(()=>{state.token="";sessionStorage.removeItem("gfl_admin_token")})}
-$("#admin-open").onclick=showAdmin;$("#admin-close").onclick=()=>$("#admin-modal").classList.add("hidden");
+$("#admin-open")?.addEventListener("click",showAdmin);$("#admin-close").onclick=()=>$("#admin-modal").classList.add("hidden");
 async function login(){state.token=$("#admin-token").value.trim()||state.token;const d=await api("/api/admin/games");state.games=d.games||[];sessionStorage.setItem("gfl_admin_token",state.token);$("#login-view").classList.add("hidden");$("#dashboard-view").classList.remove("hidden");renderCats();renderGames();renderAdmin()}
 $("#admin-login").onclick=()=>login().catch(e=>toast(e.message));
 function renderAdmin(){const gs=state.games;$("#admin-count").textContent=gs.length+" games";$("#admin-published").textContent=gs.filter(g=>g.isPublished).length+" published";$("#admin-draft").textContent=gs.filter(g=>!g.isPublished).length+" drafts";const q=($("#admin-search").value||"").toLowerCase();$("#admin-table").innerHTML=gs.filter(g=>(g.title+" "+g.slug).toLowerCase().includes(q)).map(g=>'<tr><td>'+esc(g.title)+'<br><small>'+esc(g.slug)+'</small></td><td>'+esc(cats(g).join(", "))+'</td><td>'+(g.isPublished?"Published":"Draft")+'</td><td><button data-edit="'+esc(g.id)+'">Edit</button><button data-del="'+esc(g.id)+'">Delete</button></td></tr>').join("");$("#admin-table").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>edit(b.dataset.edit));$("#admin-table").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>removeGame(b.dataset.del))}
@@ -92,4 +92,4 @@ function renderAdSlots(){
 $("#ads-add")?.addEventListener("click",()=>{adsDraft.slots.push({type:"banner",position:"home-top",enabled:true,code:""});renderAdSlots()});
 $("#ads-save")?.addEventListener("click",async()=>{adsDraft.enabled=$("#ads-enabled").checked;adsDraft.publisherId=$("#ads-publisher").value.trim();$("#ads-status").textContent="Saving…";try{await api("/api/admin/ads",{method:"PUT",body:JSON.stringify(adsDraft)});$("#ads-status").textContent="Saved! Ad settings updated.";toast("Ad settings saved.")}catch(e){$("#ads-status").textContent=e.message}});
 
-(async()=>{const isGame=await renderStandaloneGame();if(!isGame)load()})()
+(async()=>{try{const isGame=await renderStandaloneGame();if(!isGame)await load()}catch(e){console.error("GameForLife initialization failed",e);const grid=$("#games-grid");if(grid)grid.textContent="Games could not load. Please refresh the page.";}})();
