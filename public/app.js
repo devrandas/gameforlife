@@ -15,7 +15,7 @@ function renderFeatured(){
  host.querySelectorAll('img').forEach(img=>img.onerror=()=>{img.onerror=null;img.src=fallback});
  host.querySelectorAll('[data-featured]').forEach(b=>b.onclick=()=>openGame(b.dataset.featured))
 }
-async function load(){try{state.games=(await api("/api/games")).games||[];renderCats();renderGames()}catch(e){$("#games-grid").textContent="Could not load games: "+e.message}}
+async function load(){try{state.games=(await api("/api/games")).games||[];renderCats();renderGames();loadAds()}catch(e){$("#games-grid").textContent="Could not load games: "+e.message}}
 function openGame(slug){location.href="/game/"+encodeURIComponent(slug)}
 
 $("#player-close").onclick=()=>{$("#player-modal").classList.add("hidden");$("#player-frame").innerHTML=""};$("#fullscreen").onclick=()=>$("#player-frame iframe")?.requestFullscreen?.();$("#search").oninput=e=>{state.query=e.target.value;renderGames()};$("#year").textContent=new Date().getFullYear();
@@ -44,7 +44,7 @@ mobileMenu?.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeMen
 
 /* Standalone game page */
 async function renderStandaloneGame(){
- const match=location.pathname.match(/^\\/game\\/([^/]+)\\/?$/);if(!match)return false;
+ const match=location.pathname.match(/^\/game\/([^/]+)\/?$/);if(!match)return false;
  document.querySelector("header.topbar")?.classList.add("hidden");
  document.querySelector("main.shell")?.classList.add("hidden");
  document.querySelector("body>footer")?.classList.add("hidden");
