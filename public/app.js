@@ -16,7 +16,8 @@ function renderFeatured(){
  host.querySelectorAll('[data-featured]').forEach(b=>b.onclick=()=>openGame(b.dataset.featured))
 }
 async function load(){try{state.games=(await api("/api/games")).games||[];renderCats();renderGames()}catch(e){$("#games-grid").textContent="Could not load games: "+e.message}}
-async function openGame(slug){try{const g=(await api("/api/games/"+encodeURIComponent(slug))).game;$("#player-title").textContent=g.title;$("#player-category").textContent=cats(g).join(" · ");$("#player-description").textContent=g.description||g.shortDescription;$("#player-instructions").textContent=g.instructions||"Follow in-game instructions.";$("#player-controls").textContent=g.controls||"See in-game controls.";$("#open-source").href=g.gameUrl||g.embedUrl||"#";const f=$("#player-frame");f.innerHTML="";if(g.embedUrl){const i=document.createElement("iframe");i.src=g.embedUrl;i.title=g.title;i.allow="autoplay; fullscreen; gamepad; pointer-lock";i.allowFullscreen=true;i.loading="lazy";i.referrerPolicy="strict-origin-when-cross-origin";i.sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-downloads allow-presentation";f.append(i)}else f.textContent="No embed URL available.";$("#player-modal").classList.remove("hidden")}catch(e){toast(e.message)}}
+function openGame(slug){location.href="/game/"+encodeURIComponent(slug)}
+
 $("#player-close").onclick=()=>{$("#player-modal").classList.add("hidden");$("#player-frame").innerHTML=""};$("#fullscreen").onclick=()=>$("#player-frame iframe")?.requestFullscreen?.();$("#search").oninput=e=>{state.query=e.target.value;renderGames()};$("#year").textContent=new Date().getFullYear();
 function showAdmin(){$("#admin-modal").classList.remove("hidden");if(state.token)login().catch(()=>{state.token="";sessionStorage.removeItem("gfl_admin_token")})}
 $("#admin-open").onclick=showAdmin;$("#admin-close").onclick=()=>$("#admin-modal").classList.add("hidden");
@@ -25,7 +26,7 @@ $("#admin-login").onclick=()=>login().catch(e=>toast(e.message));
 function renderAdmin(){const gs=state.games;$("#admin-count").textContent=gs.length+" games";$("#admin-published").textContent=gs.filter(g=>g.isPublished).length+" published";$("#admin-draft").textContent=gs.filter(g=>!g.isPublished).length+" drafts";const q=($("#admin-search").value||"").toLowerCase();$("#admin-table").innerHTML=gs.filter(g=>(g.title+" "+g.slug).toLowerCase().includes(q)).map(g=>'<tr><td>'+esc(g.title)+'<br><small>'+esc(g.slug)+'</small></td><td>'+esc(cats(g).join(", "))+'</td><td>'+(g.isPublished?"Published":"Draft")+'</td><td><button data-edit="'+esc(g.id)+'">Edit</button><button data-del="'+esc(g.id)+'">Delete</button></td></tr>').join("");$("#admin-table").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>edit(b.dataset.edit));$("#admin-table").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>removeGame(b.dataset.del))}
 $("#admin-search").oninput=renderAdmin;
 function tab(t){document.querySelectorAll(".admin-tab").forEach(e=>e.classList.add("hidden"));$("#tab-"+t).classList.remove("hidden")}
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab(b.dataset.tab);if(b.dataset.tab==="ads")loadAdSettings()});
 function reset(){state.editing=null;$("#game-form").reset();$("#f-id").value="";$("#f-published").checked=true}
 function edit(id){const g=state.games.find(x=>x.id===id);if(!g)return;state.editing=id;const vals={"title":g.title,"slug":g.slug,"categories":cats(g).join(", "),"tags":(g.tags||[]).join(", "),"thumb":g.thumbnailUrl,"cover":g.coverUrl,"embed":g.embedUrl,"gameurl":g.gameUrl,"short":g.shortDescription,"description":g.description,"instructions":g.instructions,"controls":g.controls,"device":g.deviceSupport,"orientation":g.orientation};for(const [k,v] of Object.entries(vals))$("#f-"+k).value=v||"";$("#f-id").value=id;$("#f-published").checked=g.isPublished;$("#f-featured").checked=g.isFeatured;tab("form")}
 $("#new-game").onclick=()=>{reset();tab("form")};$("#form-cancel").onclick=()=>tab("manage");
@@ -40,4 +41,56 @@ menuToggle?.addEventListener("click",()=>{mobileMenu.classList.add("open");menuB
 menuClose?.addEventListener("click",closeMenu);menuBackdrop?.addEventListener("click",closeMenu);
 mobileMenu?.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeMenu));
 
-load();
+
+/* Standalone game page */
+async function renderStandaloneGame(){
+ const match=location.pathname.match(/^\\/game\\/([^/]+)\\/?$/);if(!match)return false;
+ document.querySelector("header.topbar")?.classList.add("hidden");
+ document.querySelector("main.shell")?.classList.add("hidden");
+ document.querySelector("body>footer")?.classList.add("hidden");
+ document.querySelector("#player-modal")?.remove();
+ const root=document.createElement("main");root.id="standalone-game";root.className="standalone-game";
+ root.innerHTML='<div class="standalone-nav"><a href="/">← Back to all games</a><a class="standalone-brand" href="/">GAMEFOR<span>LIFE</span> ♡</a></div><div class="ad-slot" data-ad-slot="game-top"></div><section class="standalone-head"><div><span class="eyebrow">LET’S PLAY!</span><h1 id="standalone-title">Loading game…</h1><p id="standalone-cats"></p></div><div class="standalone-actions"><button id="game-fullscreen">⛶ Fullscreen</button><a id="game-source" target="_blank" rel="noopener">Open source ↗</a></div></section><div class="standalone-layout"><div class="standalone-main"><div class="standalone-frame" id="standalone-frame"></div><div class="ad-slot" data-ad-slot="game-bottom"></div><section class="standalone-info"><h2>About this game</h2><p id="standalone-description"></p><h3>How to play</h3><p id="standalone-instructions"></p><h3>Controls</h3><p id="standalone-controls"></p></section></div><aside class="standalone-aside"><div class="ad-slot" data-ad-slot="game-sidebar"></div><div class="standalone-tip">🌈 Take a little break, have a little fun!</div></aside></div><div class="ad-slot" data-ad-slot="game-rewarded"></div><div class="ad-slot" data-ad-slot="game-anchor"></div>';
+ document.body.append(root);
+ try{
+  const slug=decodeURIComponent(match[1]),g=(await api("/api/games/"+encodeURIComponent(slug))).game;
+  document.title=g.title+" — Play on GameForLife";
+  $("#standalone-title").textContent=g.title;$("#standalone-cats").textContent=cats(g).join(" · ");
+  $("#standalone-description").textContent=g.description||g.shortDescription||"";
+  $("#standalone-instructions").textContent=g.instructions||"Follow the instructions shown in the game.";
+  $("#standalone-controls").textContent=g.controls||"See in-game controls.";
+  $("#game-source").href=g.gameUrl||g.embedUrl||"#";
+  const frame=$("#standalone-frame");
+  if(g.embedUrl){const iframe=document.createElement("iframe");iframe.src=g.embedUrl;iframe.title=g.title;iframe.allow="autoplay; fullscreen; gamepad; pointer-lock";iframe.allowFullscreen=true;iframe.loading="eager";iframe.referrerPolicy="strict-origin-when-cross-origin";iframe.sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-downloads allow-presentation";frame.append(iframe)}
+  else frame.innerHTML='<div class="no-embed">This game does not provide an embeddable version. <a href="'+esc(g.gameUrl||"#")+'" target="_blank" rel="noopener">Open game source ↗</a></div>';
+  $("#game-fullscreen").onclick=()=>frame.querySelector("iframe")?.requestFullscreen?.();
+  loadAds();
+ }catch(e){$("#standalone-title").textContent="Game not found";$("#standalone-frame").textContent=e.message}
+ return true;
+}
+async function injectAdCode(host,code){
+ host.innerHTML="";const tpl=document.createElement("template");tpl.innerHTML=code;const nodes=[...tpl.content.childNodes];
+ for(const node of nodes){if(node.nodeName==="SCRIPT"){const s=document.createElement("script");for(const a of node.attributes)s.setAttribute(a.name,a.value);s.text=node.textContent;host.append(s)}else host.append(node.cloneNode(true))}
+}
+async function loadAds(){
+ try{const cfg=await api("/api/ads-config");if(!cfg.enabled)return;
+  for(const slot of (cfg.slots||[])){if(!slot.enabled)continue;const targets=[...document.querySelectorAll('[data-ad-slot="'+CSS.escape(slot.position||"")+""]')];if(!targets.length)continue;
+   for(const host of targets){if(slot.type==="anchor"&&!host.dataset.anchorBuilt){host.classList.add("ad-anchor-visible");host.dataset.anchorBuilt="1"}host.dataset.adType=slot.type;await injectAdCode(host,slot.code||"")}
+  }
+ }catch(e){console.warn("Ads could not load",e)}
+}
+let adsDraft={enabled:false,publisherId:"",slots:[]};
+async function loadAdSettings(){
+ try{const r=await api("/api/admin/ads");adsDraft=r.config||adsDraft;$("#ads-enabled").checked=!!adsDraft.enabled;$("#ads-publisher").value=adsDraft.publisherId||"";renderAdSlots()}
+ catch(e){$("#ads-status").textContent=e.message}
+}
+function renderAdSlots(){
+ const host=$("#ads-slots");if(!host)return;
+ host.innerHTML=adsDraft.slots.map((s,i)=>'<div class="ads-slot-card" data-slot-card="'+i+'"><div class="ads-slot-head"><b>Ad slot '+(i+1)+'</b><button type="button" data-ad-remove="'+i+'">Remove</button></div><div class="ads-form-grid"><label>Format<select data-ad-field="type" data-i="'+i+'">'+["banner","native","anchor","rewarded","sidebar","interstitial","in-article"].map(t=>'<option '+(s.type===t?"selected":"")+'>'+t+'</option>').join("")+'</select></label><label>Position<select data-ad-field="position" data-i="'+i+'">'+["home-top","home-bottom","game-top","game-bottom","game-sidebar","game-anchor","game-rewarded"].map(p=>'<option '+(s.position===p?"selected":"")+'>'+p+'</option>').join("")+'</select></label><label class="ads-check"><input type="checkbox" data-ad-field="enabled" data-i="'+i+'" '+(s.enabled?"checked":"")+'> Slot aktif</label></div><label>Ad code / HTML / AdSense unit code<textarea data-ad-field="code" data-i="'+i+'" rows="5" placeholder="Paste the ad network code here">'+esc(s.code||"")+'</textarea></label></div>').join("");
+ host.querySelectorAll("[data-ad-field]").forEach(el=>el.addEventListener("change",()=>{const i=Number(el.dataset.i),key=el.dataset.adField;adsDraft.slots[i][key]=key==="enabled"?el.checked:el.value}));
+ host.querySelectorAll("[data-ad-remove]").forEach(b=>b.onclick=()=>{adsDraft.slots.splice(Number(b.dataset.adRemove),1);renderAdSlots()});
+}
+$("#ads-add")?.addEventListener("click",()=>{adsDraft.slots.push({type:"banner",position:"home-top",enabled:true,code:""});renderAdSlots()});
+$("#ads-save")?.addEventListener("click",async()=>{adsDraft.enabled=$("#ads-enabled").checked;adsDraft.publisherId=$("#ads-publisher").value.trim();$("#ads-status").textContent="Saving…";try{await api("/api/admin/ads",{method:"PUT",body:JSON.stringify(adsDraft)});$("#ads-status").textContent="Saved! Ad settings updated.";toast("Ad settings saved.")}catch(e){$("#ads-status").textContent=e.message}});
+
+(async()=>{const isGame=await renderStandaloneGame();if(!isGame)load()})()
