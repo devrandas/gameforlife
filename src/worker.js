@@ -46,6 +46,18 @@ if(p==="/api/admin/sync/playkovo"&&request.method==="POST"){
  }
  return json({ok:true,imported,skipped,total:items.length,source:"PlayKovo"});
 }
+if(p==="/api/admin/settings"&&request.method==="GET"){
+ const row=await env.DB.prepare("SELECT setting_value FROM site_settings WHERE setting_key='website'").first();
+ let settings={};try{if(row)settings=JSON.parse(row.setting_value)}catch{}
+ return json({settings});
+}
+if(p==="/api/admin/settings"&&request.method==="PUT"){
+ const settings=await request.json();
+ const allowed=["siteName","tagline","logoUrl","heroBackground","heroTitle","heroSubtitle","contactEmail","showFeatured","showCategories","showStats","showAds","maintenanceMode"];
+ const cleanSettings={};for(const k of allowed){const v=settings[k];if(typeof v==="string")cleanSettings[k]=v.slice(0,2000);else if(typeof v==="boolean")cleanSettings[k]=v;}
+ await env.DB.prepare("INSERT INTO site_settings(setting_key,setting_value,updated_at) VALUES('website',?,CURRENT_TIMESTAMP) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_at=CURRENT_TIMESTAMP").bind(JSON.stringify(cleanSettings)).run();
+ return json({ok:true,settings:cleanSettings});
+}
 if(p==="/api/admin/games"&&request.method==="GET")return json({games:await list(env,u,true)});
 if(p==="/api/admin/games"&&request.method==="POST"){const g=normalize(await request.json());await stmt(env.DB,g).run();return json({ok:true,game:g},201)}
 const m=p.match(/^\/api\/admin\/games\/([^/]+)$/);if(m&&request.method==="PUT"){const id=decodeURIComponent(m[1]),old=await env.DB.prepare("SELECT * FROM games WHERE id=?").bind(id).first();if(!old)return json({error:"Game tidak ditemukan."},404);const g=normalize(await request.json(),old);g.id=id;await stmt(env.DB,g).run();return json({ok:true,game:g})}
