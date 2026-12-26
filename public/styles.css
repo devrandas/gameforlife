@@ -148,3 +148,13 @@ footer p{margin:5px 0;color:#8ba096;font-size:11px}
  .hero-sticker{width:clamp(190px,58vw,300px);max-height:30vh}
  .hero-featured{padding:12px}
 }
+
+/* Full-width footer on standalone game detail pages */
+.standalone-footer{width:100vw;margin:42px calc(50% - 50vw) -55px;padding:34px clamp(20px,5vw,96px);display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;background:#fffefa;border-top:1px solid var(--line);color:#8ba096;font-size:11px;}
+.standalone-footer .footer-links{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+.standalone-footer .footer-links a{color:#6f8c7b;font-weight:800}
+.standalone-footer .footer-links a:hover{color:#168b69}
+.standalone-footer .footer-contact{display:flex;flex-direction:column;gap:5px}
+.standalone-footer .footer-contact a{color:#168b69;font-weight:800}
+.standalone-footer p{margin:5px 0;color:#8ba096;font-size:11px}
+@media(max-width:650px){.standalone-footer{padding:26px 18px;gap:14px}}
