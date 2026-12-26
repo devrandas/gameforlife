@@ -348,3 +348,69 @@ footer p{margin:5px 0;color:#8ba096;font-size:11px}
  .hero-search input{height:29px;font-size:11px}
  .hero-letsplay{min-width:116px;min-height:29px;margin-top:7px;padding:5px 16px;font-size:11px}
 }
+
+/* Refined mobile layout: balanced hero, compact stats and clean menu drawer */
+@media(max-width:760px){
+ .hero.hero-featured-only{
+  width:100%;
+  aspect-ratio:16/9;
+  min-height:0;
+  height:auto;
+  padding:8px;
+  border-radius:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background-position:center;
+ }
+ .hero.hero-featured-only .hero-art{width:100%;max-width:none;flex:1 1 auto}
+ .hero.hero-featured-only .hero-featured{
+  padding:8px 9px;
+  border-radius:14px;
+  background:rgba(255,255,255,.9);
+ }
+ .hero.hero-featured-only .hero-featured-head{margin-bottom:5px}
+ .hero.hero-featured-only .hero-featured-head b{font-size:clamp(12px,3.5vw,16px)}
+ .hero.hero-featured-only .hero-featured-head small{font-size:9px}
+ .hero.hero-featured-only .hero-featured-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .hero.hero-featured-only .featured-game img{height:clamp(34px,9.5vw,46px)}
+ .hero.hero-featured-only .featured-game b{font-size:9px;padding:4px 3px}
+ .hero-search{margin-top:6px;padding:2px 8px;border-radius:10px}
+ .hero-search input{height:28px;font-size:11px}
+ .hero-letsplay{min-width:108px;min-height:28px;margin-top:6px;padding:4px 14px;font-size:10px}
+ .stats{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:center;
+  gap:6px;
+  padding:14px 4px;
+  margin:0 0 8px;
+ }
+ .stats>div{min-width:0;gap:2px;text-align:center}
+ .stats b{font-size:clamp(17px,5vw,23px);line-height:1.1;white-space:nowrap}
+ .stats small{font-size:clamp(7px,1.8vw,9px);letter-spacing:.35px;white-space:nowrap}
+ .mobile-menu{
+  top:0;
+  bottom:0;
+  left:0;
+  width:min(285px,82vw);
+  max-width:82vw;
+  padding:18px 14px 24px;
+  border-radius:0 18px 18px 0;
+  overflow-y:auto;
+  box-sizing:border-box;
+  background:#fff;
+ }
+ .mobile-menu-head{
+  position:sticky;
+  top:0;
+  z-index:1;
+  padding:8px 6px 15px;
+  background:#fff;
+  font-size:18px;
+ }
+ .mobile-menu-head button{min-width:40px;min-height:40px;font-size:18px}
+ .mobile-menu>a{display:flex;align-items:center;min-height:42px;padding:10px 12px;font-size:13px}
+ .menu-backdrop{z-index:30}
+ .mobile-menu{z-index:32}
+}
