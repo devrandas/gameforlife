@@ -193,3 +193,54 @@ footer p{margin:5px 0;color:#8ba096;font-size:11px}
  .hero.hero-featured-only .hero-featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .hero.hero-featured-only .featured-game b{font-size:12px;padding:8px}
 }
+
+/* Compact featured games and move search into the hero */
+.hero.hero-featured-only .hero-art{
+ width:min(680px,100%);
+ max-width:680px;
+ flex:0 1 680px;
+}
+.hero.hero-featured-only .hero-featured{
+ padding:13px 15px;
+}
+.hero.hero-featured-only .hero-featured-head{margin-bottom:8px}
+.hero.hero-featured-only .hero-featured-head b{font-size:18px}
+.hero.hero-featured-only .hero-featured-grid{gap:10px}
+.hero.hero-featured-only .featured-game{border-radius:12px}
+.hero.hero-featured-only .featured-game img{aspect-ratio:16/9;max-height:104px}
+.hero.hero-featured-only .featured-game b{font-size:12px;padding:8px 9px}
+.hero-search{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ width:100%;
+ margin-top:13px;
+ padding:5px 8px 5px 14px;
+ border:1px solid #dcebf0;
+ border-radius:15px;
+ background:#fff;
+ box-shadow:0 5px 18px rgba(27,85,113,.10);
+ color:#4e8ba4;
+}
+.hero-search>span{font-size:17px;flex:0 0 auto}
+.hero-search input{
+ width:100%;
+ min-width:0;
+ height:42px;
+ border:0!important;
+ outline:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ color:#31566a;
+ font:700 14px "Nunito",sans-serif;
+}
+.hero-search input::placeholder{color:#91aab6}
+@media(max-width:760px){
+ .hero.hero-featured-only .hero-art{width:100%;max-width:520px}
+ .hero.hero-featured-only .hero-featured{padding:11px}
+ .hero.hero-featured-only .hero-featured-grid{gap:8px}
+ .hero.hero-featured-only .featured-game img{max-height:92px}
+ .hero.hero-featured-only .featured-game b{font-size:11px;padding:7px}
+ .hero-search{margin-top:11px;padding-left:11px}
+ .hero-search input{height:40px;font-size:13px}
+}
