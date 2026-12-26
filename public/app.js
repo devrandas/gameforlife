@@ -62,7 +62,7 @@ async function renderStandaloneGame(){
   $("#standalone-controls").textContent=g.controls||"See in-game controls.";
   const frame=$("#standalone-frame");
   if(g.embedUrl){const iframe=document.createElement("iframe");iframe.src=g.embedUrl;iframe.title=g.title;iframe.allow="autoplay; fullscreen; gamepad; pointer-lock";iframe.allowFullscreen=true;iframe.loading="eager";iframe.referrerPolicy="strict-origin-when-cross-origin";iframe.sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-downloads allow-presentation";frame.append(iframe)}
-  else frame.innerHTML='<div class="no-embed">This game does not provide an embeddable version. <a href="'+esc(g.gameUrl||"#")+'" target="_blank" rel="noopener">Open game source ↗</a></div>';
+  else frame.innerHTML='<div class="no-embed">This game is not playable on GameForLife yet because an embedded game URL has not been configured.</div>';
   $("#game-fullscreen").onclick=()=>frame.querySelector("iframe")?.requestFullscreen?.();
   loadAds();
  }catch(e){$("#standalone-title").textContent="Game not found";$("#standalone-frame").textContent=e.message}
