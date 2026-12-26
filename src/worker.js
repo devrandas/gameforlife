@@ -13,8 +13,9 @@ async function sitemap(env){
 async function gamePage(env,slug){
  const r=await env.DB.prepare("SELECT * FROM games WHERE slug=? AND is_published=1").bind(slug).first();
  if(!r)return new Response("Game not found",{status:404,headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
- const g=clean(r),title=htmlEscape(g.title),plainDesc=(g.shortDescription||g.description||"").replace(/\\s+/g," ").trim(),desc=htmlEscape(plainDesc.slice(0,300)),url=SITE+"/game/"+encodeURIComponent(g.slug),image=htmlEscape(g.coverUrl||g.thumbnailUrl||SITE+"/assets/logohero.webp"),category=htmlEscape(g.categories.join(", "));
- const enoughContent=plainDesc.length>=250&&String(g.instructions||"").trim().length>=40;
+ const g=clean(r),title=htmlEscape(g.title),plainDesc=(g.shortDescription||g.description||"").replace(/\s+/g," ").trim(),desc=htmlEscape(plainDesc.slice(0,300)),url=SITE+"/game/"+encodeURIComponent(g.slug),image=htmlEscape(g.coverUrl||g.thumbnailUrl||SITE+"/assets/logohero.webp"),category=htmlEscape(g.categories.join(", "));
+ const editorialText=String(g.description||g.shortDescription||"").trim();
+ const enoughContent=editorialText.length>=250&&String(g.instructions||"").trim().length>=40;
  const robots=enoughContent?"index,follow,max-image-preview:large":"noindex,follow";
  const relatedCategory=g.categories[0]||"";
  let related=[];
