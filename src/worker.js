@@ -95,6 +95,11 @@ if(p==="/api/admin/settings"&&request.method==="PUT"){
  await env.DB.prepare("INSERT INTO site_settings(setting_key,setting_value,updated_at) VALUES('website',?,CURRENT_TIMESTAMP) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_at=CURRENT_TIMESTAMP").bind(JSON.stringify(cleanSettings)).run();
  return json({ok:true,settings:cleanSettings});
 }
+if(p==="/api/admin/audit"&&request.method==="GET"){
+ const games=await list(env,u,true);
+ const items=games.map(g=>{const issues=[];const desc=String(g.description||"").trim(),short=String(g.shortDescription||"").trim(),instructions=String(g.instructions||"").trim(),controls=String(g.controls||"").trim();if(desc.length<250)issues.push("Description under 250 characters");if(instructions.length<40)issues.push("Instructions under 40 characters");if(!controls)issues.push("Controls not documented");if(!g.embedUrl&&!g.gameUrl)issues.push("No playable URL");if(!g.thumbnailUrl&&!g.coverUrl)issues.push("No game artwork");if(!(g.tags||[]).some(t=>String(t).startsWith("source:")))issues.push("Source/provider not labelled");return{ id:g.id,slug:g.slug,title:g.title,isPublished:g.isPublished,descriptionLength:desc.length,shortDescriptionLength:short.length,instructionsLength:instructions.length,issues};}).filter(x=>x.issues.length);
+ return json({total:games.length,published:games.filter(g=>g.isPublished).length,needsReview:items.length,items:items.slice(0,200)});
+}
 if(p==="/api/admin/games"&&request.method==="GET")return json({games:await list(env,u,true)});
 if(p==="/api/admin/games"&&request.method==="POST"){const g=normalize(await request.json());await stmt(env.DB,g).run();return json({ok:true,game:g},201)}
 const m=p.match(/^\/api\/admin\/games\/([^/]+)$/);if(m&&request.method==="PUT"){const id=decodeURIComponent(m[1]),old=await env.DB.prepare("SELECT * FROM games WHERE id=?").bind(id).first();if(!old)return json({error:"Game tidak ditemukan."},404);const g=normalize(await request.json(),old);g.id=id;await stmt(env.DB,g).run();return json({ok:true,game:g})}
