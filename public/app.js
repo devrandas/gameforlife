@@ -40,8 +40,8 @@ const menuToggle=$("#menu-toggle"),menuClose=$("#menu-close"),menuBackdrop=$("#m
 // Keep the drawer outside the sticky, backdrop-filtered header so it layers above the entire page.
 if(menuBackdrop&&menuBackdrop.parentElement!==document.body)document.body.append(menuBackdrop);
 if(mobileMenu&&mobileMenu.parentElement!==document.body)document.body.append(mobileMenu);
-function closeMenu(){mobileMenu?.classList.remove("open");menuBackdrop?.classList.add("hidden");menuToggle?.setAttribute("aria-expanded","false")}
-menuToggle?.addEventListener("click",()=>{mobileMenu.classList.add("open");menuBackdrop.classList.remove("hidden");menuToggle.setAttribute("aria-expanded","true")});
+function closeMenu(){mobileMenu?.classList.remove("open");menuBackdrop?.classList.add("hidden");document.body.classList.remove("menu-open");menuToggle?.setAttribute("aria-expanded","false")}
+menuToggle?.addEventListener("click",()=>{mobileMenu.classList.add("open");menuBackdrop.classList.remove("hidden");document.body.classList.add("menu-open");menuToggle.setAttribute("aria-expanded","true")});
 menuClose?.addEventListener("click",closeMenu);menuBackdrop?.addEventListener("click",closeMenu);
 mobileMenu?.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeMenu));
 
