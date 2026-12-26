@@ -65,7 +65,7 @@ async function renderStandaloneGame(){
   $("#standalone-instructions").textContent=g.instructions||"Follow the instructions shown in the game.";
   $("#standalone-controls").textContent=g.controls||"See in-game controls.";
   const frame=$("#standalone-frame");
-  if(g.embedUrl){const iframe=document.createElement("iframe");iframe.src=g.embedUrl;iframe.title=g.title;iframe.allow="autoplay; fullscreen; gamepad; pointer-lock";iframe.allowFullscreen=true;iframe.loading="eager";iframe.referrerPolicy="strict-origin-when-cross-origin";iframe.sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-downloads allow-presentation";frame.append(iframe)}
+  if(g.embedUrl){const iframe=document.createElement("iframe");iframe.src=g.embedUrl;iframe.title=g.title;iframe.allow="autoplay; fullscreen; gamepad; pointer-lock; accelerometer; gyroscope";iframe.allowFullscreen=true;iframe.loading="eager";iframe.referrerPolicy="strict-origin-when-cross-origin";frame.append(iframe)}
   else frame.innerHTML='<div class="no-embed">This game is not playable on GameForLife yet because an embedded game URL has not been configured.</div>';
   $("#game-fullscreen").onclick=()=>frame.querySelector("iframe")?.requestFullscreen?.();
   loadAds();
