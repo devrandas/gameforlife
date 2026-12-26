@@ -414,3 +414,81 @@ footer p{margin:5px 0;color:#8ba096;font-size:11px}
  .menu-backdrop{z-index:30}
  .mobile-menu{z-index:32}
 }
+
+
+/* Full-bleed responsive hero and extra-compact mobile featured cards */
+.hero.hero-featured-only{
+  width:100vw;
+  max-width:none;
+  margin-left:calc(50% - 50vw);
+  margin-right:calc(50% - 50vw);
+  border-left:0;
+  border-right:0;
+  border-radius:0;
+}
+@media(max-width:760px){
+  .hero.hero-featured-only{
+    width:100vw;
+    margin-left:calc(50% - 50vw);
+    margin-right:calc(50% - 50vw);
+    padding:7px;
+    border-radius:0;
+    aspect-ratio:16/9;
+    min-height:0;
+    overflow:hidden;
+    background-position:center;
+  }
+  .hero.hero-featured-only .hero-art{
+    width:100%;
+    max-width:none;
+    min-width:0;
+  }
+  .hero.hero-featured-only .hero-featured{
+    padding:6px 7px;
+    border-radius:12px;
+    width:100%;
+  }
+  .hero.hero-featured-only .hero-featured-head{
+    margin-bottom:3px;
+    gap:2px;
+  }
+  .hero.hero-featured-only .hero-featured-head b{
+    font-size:clamp(11px,3vw,13px);
+  }
+  .hero.hero-featured-only .hero-featured-head small{
+    font-size:8px;
+  }
+  .hero.hero-featured-only .hero-featured-grid{
+    gap:4px;
+  }
+  .hero.hero-featured-only .featured-game{
+    border-radius:7px;
+  }
+  .hero.hero-featured-only .featured-game img{
+    height:clamp(27px,7.5vw,36px);
+    max-height:none;
+  }
+  .hero.hero-featured-only .featured-game b{
+    padding:3px 3px;
+    font-size:8px;
+    line-height:1.1;
+  }
+  .hero-search{
+    margin-top:5px;
+    padding:1px 7px;
+    gap:5px;
+    border-radius:9px;
+  }
+  .hero-search>span{font-size:12px}
+  .hero-search input{
+    height:25px;
+    font-size:10px;
+  }
+  .hero-letsplay{
+    min-width:96px;
+    min-height:25px;
+    margin-top:5px;
+    padding:3px 12px;
+    font-size:9px;
+  }
+}
