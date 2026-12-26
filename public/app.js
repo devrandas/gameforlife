@@ -37,6 +37,9 @@ $("#sync-playkovo").onclick=async()=>{const b=$("#sync-playkovo");b.disabled=tru
 $("#import-submit").onclick=async()=>{try{const f=$("#import-file").files[0];if(!f)throw Error("Choose a JSON file.");const x=JSON.parse(await f.text()),games=Array.isArray(x)?x:x.games;if(!Array.isArray(games))throw Error("JSON must contain a games array.");$("#import-status").textContent="Importing "+games.length+" games…";const r=await api("/api/admin/import",{method:"POST",body:JSON.stringify({games})});state.games=(await api("/api/admin/games")).games;renderAdmin();renderCats();renderGames();$("#import-status").textContent="Imported "+r.imported+" games."}catch(e){$("#import-status").textContent=e.message;toast(e.message)}};
 
 const menuToggle=$("#menu-toggle"),menuClose=$("#menu-close"),menuBackdrop=$("#menu-backdrop"),mobileMenu=$("#mobile-menu");
+// Keep the drawer outside the sticky, backdrop-filtered header so it layers above the entire page.
+if(menuBackdrop&&menuBackdrop.parentElement!==document.body)document.body.append(menuBackdrop);
+if(mobileMenu&&mobileMenu.parentElement!==document.body)document.body.append(mobileMenu);
 function closeMenu(){mobileMenu?.classList.remove("open");menuBackdrop?.classList.add("hidden");menuToggle?.setAttribute("aria-expanded","false")}
 menuToggle?.addEventListener("click",()=>{mobileMenu.classList.add("open");menuBackdrop.classList.remove("hidden");menuToggle.setAttribute("aria-expanded","true")});
 menuClose?.addEventListener("click",closeMenu);menuBackdrop?.addEventListener("click",closeMenu);
